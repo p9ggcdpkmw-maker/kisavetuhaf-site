@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kısa ve Tuhaf Ofisi</title>
+<style>
+:root{
+  --zemin:#14110e; --zemin2:#1b1713; --oda:#221d17; --oda-kenar:#3a3228; --yazi:#f3ece0; --soluk:#9a8f7f;
+  --sari:#ffd60a; --turuncu:#ff7a1a; --yesil:#4cd07d; --kirmizi:#ff4d5e; --mavi:#5aa9ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--yazi);font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:16px max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
+header{max-width:1040px;margin:0 auto 14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+h1{font-size:22px;margin:0;letter-spacing:.2px}
+h1 small{display:block;font-size:13px;font-weight:500;color:var(--soluk);margin-top:2px}
+.rozet{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--oda);border:1px solid var(--oda-kenar);font-size:13px;font-weight:700}
+.rozet i{width:9px;height:9px;border-radius:50%;background:var(--soluk)}
+.rozet.canli i{background:var(--kirmizi);animation:nabiz 1s infinite}
+.rozet.ornek i{background:var(--sari)}
+.rozet.son i{background:var(--yesil)}
+.kontrol{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:13px;font-weight:700;color:var(--yazi);background:var(--oda);border:1px solid var(--oda-kenar);border-radius:10px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--sari)} button.acik{background:var(--sari);color:#14110e;border-color:var(--sari)}
+button:focus-visible{outline:2px solid var(--sari);outline-offset:2px}
+main{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 300px}}
+#ofis{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px;border-radius:18px;
+  background:repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,255,255,.025) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.025) 47px 48px),var(--zemin2);
+  border:1px solid var(--oda-kenar)}
+@media(min-width:560px){#ofis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.oda{position:relative;min-width:0;border-radius:14px;background:var(--oda);border:1px solid var(--oda-kenar);padding:10px 10px 12px;display:flex;flex-direction:column;gap:6px;min-height:150px;transition:border-color .25s,box-shadow .25s}
+.oda.calisiyor{border-color:var(--sari);box-shadow:0 0 0 1px var(--sari),0 0 26px rgba(255,214,10,.18)}
+.oda.bitti{border-color:rgba(76,208,125,.55)}
+.oda.hata{border-color:var(--kirmizi);box-shadow:0 0 22px rgba(255,77,94,.25)}
+.ust{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ad{font-size:13px;font-weight:800;line-height:1.1}
+.rol{font-size:11px;color:var(--soluk);font-weight:600}
+.lamba{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#4a4036}
+.calisiyor .lamba{background:var(--sari);animation:nabiz .9s infinite}
+.bitti .lamba{background:var(--yesil)} .hata .lamba{background:var(--kirmizi)}
+.masa{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:62px}
+.kisi{font-size:40px;line-height:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));transform-origin:50% 100%}
+.calisiyor .kisi{animation:calis .55s ease-in-out infinite}
+.hata .kisi{animation:titre .3s ease-in-out 3}
+.tezgah{position:absolute;left:12%;right:12%;bottom:-2px;height:9px;border-radius:5px;background:#3a2f22;box-shadow:0 3px 0 #2a2218}
+.balon{min-height:34px;font-size:12px;line-height:1.3;background:#2e2820;border:1px solid #4a4034;border-radius:10px;padding:6px 8px;color:var(--yazi);position:relative;overflow-wrap:anywhere}
+.balon:before{content:"";position:absolute;top:-6px;left:18px;width:10px;height:10px;background:#2e2820;border-left:1px solid #4a4034;border-top:1px solid #4a4034;transform:rotate(45deg)}
+.balon.bos{color:var(--soluk)}
+.paket{position:absolute;left:0;top:0;z-index:5;pointer-events:none;background:var(--sari);color:#14110e;font-weight:800;font-size:11px;padding:4px 8px;border-radius:7px;white-space:nowrap;box-shadow:0 6px 14px rgba(0,0,0,.5);will-change:transform}
+.paket.hata{background:var(--kirmizi);color:#fff}
+aside{display:flex;flex-direction:column;gap:10px;min-width:0}
+.kutu{background:var(--oda);border:1px solid var(--oda-kenar);border-radius:14px;padding:12px}
+.kutu h2{margin:0 0 8px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--soluk)}
+#gunluk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;max-height:420px;overflow:auto}
+#gunluk li{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:12px;line-height:1.3}
+#gunluk .s{color:var(--soluk);font-variant-numeric:tabular-nums}
+#gunluk .k{font-weight:800}
+#gunluk .m{grid-column:2;color:var(--yazi)}
+#gunluk li.hata .m{color:var(--kirmizi)}
+.ilerle{height:6px;border-radius:3px;background:#2a2218;overflow:hidden;margin-top:4px}
+.ilerle i{display:block;height:100%;width:0;background:var(--sari);transition:width .2s linear}
+.not{font-size:12px;color:var(--soluk);line-height:1.45;margin:0}
+.not b{color:var(--yazi)}
+@keyframes nabiz{50%{opacity:.35;transform:scale(.8)}}
+@keyframes calis{50%{transform:translateY(-5px) rotate(-3deg)}}
+@keyframes titre{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.calisiyor .kisi,.rozet.canli i,.calisiyor .lamba{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kısa ve Tuhaf Ofisi<small>Botlar, servisler ve ben: kim kime ne veriyor</small></h1>
+  <div class="kontrol">
+    <span class="rozet" id="rozet"><i></i><span id="rozetYazi">Yükleniyor</span></span>
+    <button id="oynat" type="button">▶ Baştan oynat</button>
+    <button type="button" data-hiz="1" class="hiz">1×</button>
+    <button type="button" data-hiz="4" class="hiz acik">4×</button>
+    <button type="button" data-hiz="10" class="hiz">10×</button>
+  </div>
+</header>
+<main>
+  <section id="ofis" aria-label="Ofis"></section>
+  <aside>
+    <div class="kutu"><h2>Akış</h2><ol id="gunluk"></ol><div class="ilerle"><i id="ilerle"></i></div></div>
+    <div class="kutu"><h2>Nasıl okunur</h2>
+      <p class="not">Her oda bir çalışan ya da servis. <b>Sarı ışık</b> çalışıyor, <b>yeşil</b> işi bitirdi, <b>kırmızı</b> hata verdi. Sarı etiketler, bir odadan diğerine giden işi gösterir.</p>
+    </div>
+    <div class="kutu"><h2>Vardiya</h2><p class="not" id="vardiya"></p></div>
+  </aside>
+</main>
+<script>
+const DEPO="p9ggcdpkmw-maker/kisavetuhaf", YORUM="7224885238";
+const ODALAR=[
+  ["patron","Sen · Patron","Onay masası","🧑‍💼"],
+  ["github","GitHub","Sunucu odası","🐙"],
+  ["senaryo","Claude","Senaryo masası","🤖"],
+  ["groq","Groq","Yönetmen","🧠"],
+  ["lottie","LottieFiles","Çizim atölyesi","🎨"],
+  ["elevenlabs","ElevenLabs","Ses kabini","🎙️"],
+  ["ses","Müzik ve efekt","Ses mühendisi","🎚️"],
+  ["remotion","Remotion","Render stüdyosu","🎬"],
+  ["kahve","Kahve köşesi","Vardiya arası","☕"],
+  ["instagram","Instagram","Yayın gişesi","📸"],
+  ["youtube","YouTube","Yayın gişesi","▶️"],
+  ["tiktok","TikTok","Taslak kutusu","🎵"]
+];
+const PAKET={patron:"deneme videosu",github:"iş emri",senaryo:"konu",groq:"senaryo",lottie:"çizim listesi",elevenlabs:"senaryo metni",ses:"ses.wav",remotion:"çizimler + ses",instagram:"video.mp4",youtube:"video.mp4",tiktok:"video.mp4"};
+const AD=Object.fromEntries(ODALAR.map(o=>[o[0],o[1]]));
+
+// Gerçek örnek: 27 Kasım 2026'daki iki çalışmanın kayıt satırlarından derlendi (saniye, kim, ne, tip)
+const ORNEK=[
+ [0,"github","İş başladı: dry"],[0.2,"senaryo","Elle yazılmış senaryo hazır: Tuzlu kahve"],
+ [0.4,"groq","Modellere baktım, yönetmen modelini seçiyorum"],[3.5,"groq","İlk denemem tutmadı, tekrar deniyorum"],
+ [7,"groq","Dakika sınırı doldu, 18 sn bekliyorum"],[25,"groq","Dakika sınırı doldu, 17 sn bekliyorum"],
+ [46,"groq","Olmadı, hazır görselleri kullanacağız"],
+ [46.2,"lottie","'coffee' için çizim buldum: coffee"],[47,"elevenlabs","Mikrofona geçtim: ElevenLabs (tasarlanmış ses)"],
+ [52,"elevenlabs","Seslendirme bitti: 27.9 saniye"],[53,"ses","Müzik ve efektleri karıştırıyorum"],
+ [53.5,"remotion","Bu videonun stilini seçtim"],[54,"remotion","Kameralar açık, görüntüyü çiziyorum"],
+ [174,"remotion","Video hazır"],[175,"patron","Deneme videosu hazır, onayını bekliyor"],
+ [200,"github","İş başladı: publish-file"],[201,"instagram","Videoyu yüklüyorum"],
+ [234,"instagram","Instagram videoyu reddetti, yöntemi değiştiriyorum","hata"],
+ [235,"tiktok","Taslak kutusuna yüklüyorum"],[265,"tiktok","Taslak telefona düştü"],
+ [267,"youtube","Shorts yayında"],[420,"instagram","Videoyu adresten çekiyorum"],[455,"instagram","Yayında!"],[456,"github","İş bitti"]
+].map(([t,kim,ne,tip])=>({t,kim,ne,tip:tip||"bilgi"}));
+
+const ofis=document.getElementById("ofis"), gunluk=document.getElementById("gunluk");
+const oda={};
+ODALAR.forEach(([id,ad,rol,emoji])=>{
+  const d=document.createElement("div");d.className="oda";d.id="o-"+id;
+  d.innerHTML=`<div class="ust"><div><div class="ad">${ad}</div><div class="rol">${rol}</div></div><span class="lamba"></span></div>
+  <div class="masa"><span class="kisi">${emoji}</span><span class="tezgah"></span></div><div class="balon bos">Boşta</div>`;
+  ofis.appendChild(d);oda[id]=d;
+});
+const saat=t=>new Date(t*1000).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const mmss=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+
+let sonKim=null, zamanlayicilar=[], hiz=4;
+function sifirla(){
+  zamanlayicilar.forEach(clearTimeout);zamanlayicilar=[];sonKim=null;gunluk.innerHTML="";
+  document.querySelectorAll(".paket").forEach(p=>p.remove());
+  Object.values(oda).forEach(d=>{d.className="oda";d.querySelector(".balon").textContent="Boşta";d.querySelector(".balon").classList.add("bos")});
+  document.getElementById("ilerle").style.width="0";
+}
+function paketUcur(kimden,kime,hata){
+  const a=oda[kimden],b=oda[kime];if(!a||!b||a===b)return;
+  const O=ofis.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const p=document.createElement("div");p.className="paket"+(hata?" hata":"");p.textContent=PAKET[kime]||"iş";
+  ofis.appendChild(p);
+  const ax=ra.left-O.left+ra.width/2,ay=ra.top-O.top+ra.height/2,bx=rb.left-O.left+rb.width/2,by=rb.top-O.top+rb.height/2;
+  const w=p.offsetWidth/2,h=p.offsetHeight/2;
+  const sure=Math.max(380,Math.min(900,900/ (hiz>4?2:1)));
+  p.animate([{transform:`translate(${ax-w}px,${ay-h}px) scale(.6)`,opacity:0},{transform:`translate(${ax-w}px,${ay-h}px) scale(1)`,opacity:1,offset:.15},
+    {transform:`translate(${bx-w}px,${by-h}px) scale(1)`,opacity:1,offset:.85},{transform:`translate(${bx-w}px,${by-h}px) scale(.6)`,opacity:0}],
+    {duration:sure,easing:"ease-in-out"}).onfinish=()=>p.remove();
+}
+function goster(e,goreli){
+  const d=oda[e.kim];if(!d)return;
+  if(sonKim&&sonKim!==e.kim)paketUcur(sonKim,e.kim,e.tip==="hata");
+  // önceki odayı "bitti" yap
+  if(sonKim&&oda[sonKim]&&sonKim!==e.kim&&!oda[sonKim].classList.contains("hata"))oda[sonKim].className="oda bitti";
+  d.className="oda "+(e.tip==="hata"?"hata":"calisiyor");
+  const b=d.querySelector(".balon");b.textContent=e.ne;b.classList.remove("bos");
+  const li=document.createElement("li");if(e.tip==="hata")li.className="hata";
+  li.innerHTML=`<span class="s">${goreli!=null?mmss(goreli):saat(e.t)}</span><span class="k">${AD[e.kim]||e.kim}</span><span class="m"></span>`;
+  li.querySelector(".m").textContent=e.ne;gunluk.prepend(li);
+  sonKim=e.kim;
+  if(e.ne==="İş bitti"||e.ne==="Yayında!"){setTimeout(()=>{if(oda[e.kim])oda[e.kim].className="oda bitti"},900)}
+}
+// kayıt oynatıcı: uzun beklemeleri kısaltır
+function oynat(olaylar,goreli=true){
+  sifirla();if(!olaylar.length)return;
+  const t0=olaylar[0].t;let sanal=0,onceki=t0;const dizi=[];
+  olaylar.forEach(e=>{let fark=e.t-onceki;onceki=e.t;if(fark>8)fark=8;sanal+=fark;dizi.push([sanal,e,e.t-t0])});
+  const toplam=dizi[dizi.length-1][0]||1;
+  dizi.forEach(([s,e,g])=>{
+    zamanlayicilar.push(setTimeout(()=>{goster(e,goreli?g:null);document.getElementById("ilerle").style.width=(100*s/toplam)+"%"},s*1000/hiz));
+  });
+}
+let mod="ornek",kayit=ORNEK,etag=null,sonSayi=0,canliKuyruk=Promise.resolve();
+function rozet(tur,yazi){const r=document.getElementById("rozet");r.className="rozet "+tur;document.getElementById("rozetYazi").textContent=yazi}
+function ayristir(govde){const m=/```json\n([\s\S]*?)\n```/.exec(govde||"");if(!m)return null;try{return JSON.parse(m[1])}catch(e){return null}}
+async function cek(){
+  try{
+    const r=await fetch(`https://api.github.com/repos/${DEPO}/issues/comments/${YORUM}`,{headers:etag?{"If-None-Match":etag}:{}});
+    if(r.status===304)return;if(!r.ok)return;
+    etag=r.headers.get("ETag");const j=await r.json();const d=ayristir(j.body);if(!d)return;
+    const yeni=Date.now()/1000-(d.guncel||0)<150&&d.durum==="çalışıyor";
+    if(yeni){
+      if(mod!=="canli"){mod="canli";kayit=[];sonSayi=0;sifirla();}
+      rozet("canli","CANLI · "+(d.mod||"çalışıyor"));
+      const fark=d.olaylar.slice(sonSayi);sonSayi=d.olaylar.length;
+      fark.forEach((e,i)=>{kayit.push(e);canliKuyruk=canliKuyruk.then(()=>new Promise(res=>{goster(e,null);setTimeout(res,fark.length>1?500:0)}))});
+    }else if(d.olaylar&&d.olaylar.length&&mod!=="canli"){
+      if(mod!=="son"||d.olaylar.length!==kayit.length){mod="son";kayit=d.olaylar;
+        rozet("son","Son çalışma · "+new Date((d.bas||d.olaylar[0].t)*1000).toLocaleString("tr-TR",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}));oynat(kayit)}
+    }else if(mod==="canli"&&d.durum!=="çalışıyor"){mod="son";rozet("son","Bitti · kaydı baştan oynatabilirsin")}
+  }catch(e){}
+}
+document.getElementById("oynat").onclick=()=>{if(mod==="canli"){mod="son"}oynat(kayit,true)};
+document.querySelectorAll(".hiz").forEach(b=>b.onclick=()=>{hiz=+b.dataset.hiz;document.querySelectorAll(".hiz").forEach(x=>x.classList.toggle("acik",x===b));if(mod!=="canli")oynat(kayit,true)});
+document.getElementById("vardiya").innerHTML="Her gün <b>18:47</b>'de (Türkiye saati) yeni vardiya başlar: sıradaki onaylı video yayına çıkar. GitHub bazen 10-30 dakika geç başlatır.";
+rozet("ornek","Örnek · 27 Kasım'daki gerçek kayıtlar");oynat(ORNEK);cek();setInterval(cek,8000);
+</script>
+</body>
+</html>
