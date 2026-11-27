@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/kisavetuhaf-site/style.css"><title>TikTok bağlantısı</title><meta name="robots" content="noindex"></head><body><main>
+<span class="badge">KISA VE TUHAF</span><h1>TikTok bağlantısı</h1>
+<div id="out" class="card">Yükleniyor…</div>
+<p class="muted">Bu kod tek kullanımlıktır ve birkaç dakika içinde geçerliliğini yitirir.</p>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), out=document.getElementById('out');
+  var code=q.get('code'), err=q.get('error');
+  if(err){ out.textContent='Hata: '+err+' '+(q.get('error_description')||''); return; }
+  if(!code){ out.textContent='Bu sayfa TikTok girişinden sonra açılır. Kod bulunamadı.'; return; }
+  out.innerHTML='';
+  var p=document.createElement('p'); p.textContent='1) Aşağıdaki kodu kopyala. 2) GitHub → kisavetuhaf → Actions → Kısa ve Tuhaf → Run workflow → mod: tiktok-auth, kod kutusuna yapıştır.'; out.appendChild(p);
+  var c=document.createElement('code'); c.textContent=code; out.appendChild(c);
+  var b=document.createElement('button'); b.textContent='Kodu kopyala'; b.style.display='block'; b.style.marginTop='16px';
+  b.onclick=function(){ try{ navigator.clipboard.writeText(code); b.textContent='Kopyalandı ✓'; }catch(e){} };
+  out.appendChild(b);
+})();
+</script>
+</main></body></html>
