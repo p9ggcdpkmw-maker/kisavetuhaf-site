@@ -60,6 +60,8 @@ h1{font-size:16px;margin:0;font-weight:800;white-space:nowrap;overflow:hidden;te
 .sondurum{background:var(--oda);border:1px solid var(--kenar);border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.3;min-height:34px;display:flex;gap:8px;align-items:center}
 .sondurum .s{color:var(--soluk);font-variant-numeric:tabular-nums;flex:0 0 auto}
 .sondurum .m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sondurum.claude.calisiyor{border-color:var(--sari);box-shadow:0 0 0 1px var(--sari)}
+.sondurum.claude .m{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ilerle{height:3px;border-radius:2px;background:#2a2218;overflow:hidden}.ilerle i{display:block;height:100%;width:0;background:var(--sari);transition:width .2s linear}
 .dugmeler{display:flex;gap:6px}
 button{font:inherit;font-size:12px;font-weight:800;color:var(--yazi);background:var(--oda);border:1px solid var(--kenar);border-radius:9px;padding:7px 10px;cursor:pointer;flex:1 1 0}
@@ -89,6 +91,7 @@ button:focus-visible{outline:2px solid var(--sari);outline-offset:2px}
 <header><h1>Tuhaf Ofis</h1><span class="rozet" id="rozet"><i></i><span id="rozetYazi">Yükleniyor</span></span></header>
 <section class="sahne" id="sahne" aria-label="Ofis"></section>
 <div class="alt">
+  <div class="sondurum claude" id="claudeSatir"><span class="s">🤖</span><span class="m" id="claudeM">Claude: durum okunuyor…</span></div>
   <div class="sondurum"><span class="s" id="sonS"></span><span class="m" id="sonM">Sıradaki vardiya: her gün 18:47</span></div>
   <div class="ilerle"><i id="ilerle"></i></div>
   <div class="dugmeler">
@@ -204,7 +207,7 @@ function sifirla(){
   sahne.querySelectorAll(".paket").forEach(p=>p.remove());
   Object.values(kisi).forEach(c=>{c.className="cal";c.querySelector(".rozetci").textContent=""});
   kose.forEach((k,i)=>{k.classList.remove("aktif");const b=k.querySelector(".balon");b.className="balon bos";b.textContent=KOSELER[i][2];b.style.removeProperty("--x")});
-  document.getElementById("ilerle").style.width="0";document.getElementById("sonM").textContent="Sıradaki vardiya: her gün 18:47";document.getElementById("sonS").textContent="";
+  claudeUygula();document.getElementById("ilerle").style.width="0";document.getElementById("sonM").textContent="Sıradaki vardiya: her gün 18:47";document.getElementById("sonS").textContent="";
 }
 function merkez(el){
   const O=sahne.getBoundingClientRect(),r=el.getBoundingClientRect();
@@ -233,7 +236,7 @@ function goster(e,goreli){
   li.innerHTML=`<span class="s">${goreli!=null?mmss(goreli):saat(e.t)}</span><span class="k">${AD[e.kim]}</span><span class="m"></span>`;
   li.querySelector(".m").textContent=e.ne;gunluk.prepend(li);
   document.getElementById("sonS").textContent=goreli!=null?mmss(goreli):saat(e.t);document.getElementById("sonM").textContent=AD[e.kim]+": "+e.ne;
-  sonKim=e.kim;
+  sonKim=e.kim;claudeUygula();
   if(e.ne==="Yayında!"||e.ne==="Shorts yayında"||e.ne==="İş bitti"){setTimeout(()=>{c.className="cal bitti kutla";c.querySelector(".rozetci").textContent=e.ne==="İş bitti"?"✅":"🎉"},700)}
 }
 function oynat(olaylar,goreli=true){
@@ -263,11 +266,52 @@ async function cek(){
     }else if(mod==="canli"&&d.durum!=="çalışıyor"){mod="son";rozet("son","Bitti · baştan oynatabilirsin")}
   }catch(e){}
 }
+/* Claude'un canlı durumu: (a) issue #1 gövdesindeki durum bloğu (ben güncellerim), (b) depo kayıtları (commit). */
+let claude=null,sonClaudeKayit=null,issueEtag=null,commitEtag=null,sonSha=null,ilkYuk=true;
+const dk=t=>{const d=Math.max(0,Math.round((Date.now()/1000-t)/60));return d<1?"az önce":d<60?d+" dk önce":Math.round(d/60)+" sa önce"};
+function claudeUygula(){
+  const el=kisi.senaryo,satir=document.getElementById("claudeSatir"),m=document.getElementById("claudeM");if(!el)return;
+  const taze=claude&&claude.durum==="çalışıyor"&&(Date.now()/1000-claude.guncel)<1800;
+  const kayitTaze=sonClaudeKayit&&(Date.now()/1000-sonClaudeKayit.t)<600;
+  const calisiyor=taze||kayitTaze;
+  if(calisiyor&&!el.classList.contains("hata")){el.classList.remove("bitti");el.classList.add("calisiyor")}
+  else if(!calisiyor&&el.classList.contains("calisiyor")&&sonKim!=="senaryo"){el.classList.remove("calisiyor")}
+  satir.classList.toggle("calisiyor",!!calisiyor);
+  m.textContent=taze?"Claude çalışıyor: "+claude.ne+" ("+dk(claude.guncel)+")":kayitTaze?"Claude çalışıyor, son kayıt: "+sonClaudeKayit.m+" ("+dk(sonClaudeKayit.t)+")":
+    sonClaudeKayit?"Claude beklemede. Son iş: "+sonClaudeKayit.m+" ("+dk(sonClaudeKayit.t)+")":claude?"Claude beklemede. Son iş: "+claude.ne:"Claude: henüz kayıt yok";
+  if(taze&&mod!=="canli")rozet("canli","CANLI · Claude çalışıyor");
+}
+async function cekIssue(){
+  try{
+    const r=await fetch(`https://api.github.com/repos/${DEPO}/issues/1`,{headers:issueEtag?{"If-None-Match":issueEtag}:{}});
+    if(r.status===304||!r.ok)return;issueEtag=r.headers.get("ETag");
+    const b=(await r.json()).body||"",m=/```claude\n([\s\S]*?)\n```/.exec(b);if(!m)return;
+    const yeni=JSON.parse(m[1]);
+    if(claude&&yeni.ne!==claude.ne&&!ilkYuk){const o={t:yeni.guncel||Date.now()/1000,kim:"senaryo",ne:yeni.ne,tip:"bilgi"};canliKuyruk=canliKuyruk.then(()=>{goster(o,null)})}
+    claude=yeni;claudeUygula();
+  }catch(e){}
+}
+async function cekKayit(){
+  try{
+    const r=await fetch(`https://api.github.com/repos/${DEPO}/commits?per_page=6`,{headers:commitEtag?{"If-None-Match":commitEtag}:{}});
+    if(r.status===304||!r.ok)return;commitEtag=r.headers.get("ETag");
+    const L=await r.json();if(!L.length)return;
+    const ilk=x=>(x.commit.message||"").split("\n")[0].slice(0,90);
+    const claudeMi=x=>/Claude-Session/.test(x.commit.message||"");
+    const t=x=>Date.parse(x.commit.author.date)/1000;
+    const sonC=L.find(claudeMi);if(sonC)sonClaudeKayit={t:t(sonC),m:ilk(sonC)};
+    if(sonSha&&L[0].sha!==sonSha){
+      const yeniler=[];for(const x of L){if(x.sha===sonSha)break;yeniler.push(x)}
+      yeniler.reverse().forEach(x=>{const e={t:t(x),kim:claudeMi(x)?"senaryo":"github",ne:(claudeMi(x)?"Kaydettim: ":"Bot kaydı: ")+ilk(x),tip:"bilgi"};canliKuyruk=canliKuyruk.then(()=>new Promise(res=>{goster(e,null);setTimeout(res,600)}))});
+    }
+    sonSha=L[0].sha;claudeUygula();
+  }catch(e){}
+}
 document.getElementById("oynat").onclick=()=>{if(mod==="canli")mod="son";oynat(kayit,true)};
 document.querySelectorAll(".hiz").forEach(b=>b.onclick=()=>{hiz=+b.dataset.hiz;document.querySelectorAll(".hiz").forEach(x=>x.classList.toggle("acik",x===b));if(mod!=="canli")oynat(kayit,true)});
 const cek_=document.getElementById("cekmece");
 document.getElementById("akisBtn").onclick=()=>cek_.classList.add("acik");document.getElementById("kapat").onclick=()=>cek_.classList.remove("acik");
-rozet("ornek","Örnek · 27 Kasım kaydı");oynat(ORNEK);cek();setInterval(cek,8000);
+rozet("ornek","Örnek · 27 Kasım kaydı");oynat(ORNEK);cek();cekIssue();cekKayit();setTimeout(()=>{ilkYuk=false},4000);setInterval(()=>{cek();cekIssue();cekKayit();claudeUygula()},8000);
 </script>
 </body>
 </html>
